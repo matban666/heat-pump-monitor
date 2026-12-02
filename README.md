@@ -31,7 +31,7 @@ Copy `custom_components/heat_pump_monitor` into your Home Assistant `custom_comp
 | Mode Sensor | Sensor showing whether the unit is in CH or DHW mode (e.g. the 3-way valve state); used to split energy |
 | Immersion Power Sensor | Optional immersion heater power |
 | Design Temperature / Setpoint | Stored with the configuration (the cards take their own values) |
-| Backfill Days | At every start, days without statistics in this many past days are calculated (0–365; 0 turns it off) |
+| Backfill Days | At every start, days without statistics in this many past days are calculated (0–3650; 0 turns it off) |
 | Force Backfill | Recalculate every day in the range, including ones that already have statistics. Runs once on the next start, then switches itself off |
 | Use InfluxDB (optional) | With URL, token, organisation and bucket: backfill reads raw history from InfluxDB (further back than the recorder keeps), and each day's figures are also written to InfluxDB |
 

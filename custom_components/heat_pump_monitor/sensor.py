@@ -353,7 +353,7 @@ class HeatPumpDataCalculator:
                 end_date,
                 current_date < end_date,
             )
-            if not self._force_backfill and current_date in existing_stats:
+            if not self._force_backfill and current_date.date() in existing_stats:
                 _LOGGER.debug("Skipping %s - already has statistics", current_date.date())
                 days_skipped += 1
             else:
@@ -383,10 +383,11 @@ class HeatPumpDataCalculator:
 
     async def _get_existing_statistic_dates(
         self, start_date: datetime, end_date: datetime
-    ) -> set[datetime]:
-        """Get dates for which we already have statistics."""
-        # Check one representative sensor
-        stat_id = self._get_statistic_id(SENSOR_MEAN_INSIDE_TEMP)
+    ) -> set:
+        """Get the local calendar dates for which we already have statistics."""
+        # Check an energy statistic: it's written last, so a day that has it
+        # is complete. Days with temperatures but no energy get retried.
+        stat_id = self._get_statistic_id(SENSOR_CH_ENERGY_IN)
 
         existing_stats = await get_instance(self.hass).async_add_executor_job(
             statistics_during_period,
@@ -410,8 +411,9 @@ class HeatPumpDataCalculator:
                 stat_date = dt_util.utc_from_timestamp(stat_time)
             else:
                 stat_date = stat_time
-            stat_date = stat_date.replace(hour=0, minute=0, second=0, microsecond=0)
-            existing_dates.add(stat_date)
+            # Daily statistics start at local midnight, which is 23:00 UTC the
+            # day before during summer time, so compare local calendar dates.
+            existing_dates.add(dt_util.as_local(stat_date).date())
 
         return existing_dates
 

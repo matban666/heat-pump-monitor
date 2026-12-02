@@ -125,7 +125,7 @@ class HeatPumpMonitorConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 vol.Optional(
                     CONF_BACKFILL_DAYS, default=DEFAULT_BACKFILL_DAYS
                 ): selector.NumberSelector(
-                    selector.NumberSelectorConfig(mode="box", min=0, max=365)
+                    selector.NumberSelectorConfig(mode="box", min=0, max=3650)
                 ),
                 vol.Optional(
                     CONF_FORCE_BACKFILL, default=DEFAULT_FORCE_BACKFILL
@@ -280,7 +280,7 @@ class HeatPumpMonitorOptionsFlow(config_entries.OptionsFlow):
                         CONF_BACKFILL_DAYS, DEFAULT_BACKFILL_DAYS
                     ),
                 ): selector.NumberSelector(
-                    selector.NumberSelectorConfig(mode="box", min=0, max=365)
+                    selector.NumberSelectorConfig(mode="box", min=0, max=3650)
                 ),
                 vol.Optional(
                     CONF_FORCE_BACKFILL,
