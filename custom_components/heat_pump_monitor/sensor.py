@@ -61,6 +61,12 @@ from .const import (
 
 _LOGGER = logging.getLogger(__name__)
 
+# Warn when more than this share of a day's energy in had no valid mode
+MODE_WARN_FRACTION = 0.2
+MODE_WARN_MIN_KWH = 0.5
+# How far back to look for the mode in force at the start of a day (InfluxDB)
+MODE_LOOKBACK = timedelta(days=7)
+
 
 async def async_setup_entry(
     hass: HomeAssistant,
@@ -802,7 +808,15 @@ class HeatPumpDataCalculator:
                 include_domain_filter=False, field_name="state"
             )
 
-            if influx_mode:
+            # The mode sensor only changes a few times a day, so the range
+            # query alone misses the mode in force at midnight. Look up the
+            # last value before the day starts and treat it as the mode at start.
+            influx_prior_mode = await self._query_influxdb_states(
+                self._mode_entity, start - MODE_LOOKBACK, start, unit_of_measurement=None,
+                include_domain_filter=False, field_name="state"
+            )
+
+            if influx_mode or influx_prior_mode:
                 # Create simple state objects
                 class SimpleState:
                     """Simple state object to hold InfluxDB data."""
@@ -810,7 +824,9 @@ class HeatPumpDataCalculator:
                         self.last_changed = timestamp
                         self.state = value
 
-                mode_list = [SimpleState(ts, val) for ts, val in influx_mode]
+                mode_list = [SimpleState(ts, val) for ts, val in (influx_mode or [])]
+                if influx_prior_mode:
+                    mode_list.insert(0, SimpleState(start, influx_prior_mode[-1][1]))
                 _LOGGER.info(
                     "Retrieved %d mode states from InfluxDB",
                     len(mode_list),
@@ -869,6 +885,7 @@ class HeatPumpDataCalculator:
         # Statistics for mode data quality
         readings_with_valid_mode = 0
         readings_defaulted_to_ch = 0
+        energy_in_defaulted_to_ch = 0.0
 
         # Get unit conversion factors
         power_in_factor = self._get_power_unit_conversion_factor(self._power_in_entity)
@@ -905,6 +922,7 @@ class HeatPumpDataCalculator:
                     # Default to CH when mode is unknown
                     mode = MODE_CH
                     readings_defaulted_to_ch += 1
+                    energy_in_defaulted_to_ch += energy_in_kwh
 
                 # Add energy to the appropriate category
                 if mode == MODE_CH:
@@ -961,20 +979,30 @@ class HeatPumpDataCalculator:
         total_power_in_readings = len(power_in_list)
         _LOGGER.info(
             "Mode data quality for %s: %d power_in readings, %d with valid mode (%.1f%%), "
-            "%d defaulted to CH (%.1f%%)",
+            "%d defaulted to CH (%.1f%%), %.2f of %.2f kWh in defaulted to CH",
             start.date(),
             total_power_in_readings,
             readings_with_valid_mode,
             100.0 * readings_with_valid_mode / total_power_in_readings if total_power_in_readings > 0 else 0,
             readings_defaulted_to_ch,
             100.0 * readings_defaulted_to_ch / total_power_in_readings if total_power_in_readings > 0 else 0,
+            energy_in_defaulted_to_ch,
+            combined_energy_in,
         )
 
-        # Warn if too many readings were defaulted
-        if total_power_in_readings > 0 and readings_defaulted_to_ch / total_power_in_readings > 0.5:
+        # Warn only when a meaningful share of the day's energy had no mode.
+        # Unknown mode while the heat pump is idle (near-zero power) doesn't
+        # affect the CH/DHW split, so counting readings gave false alarms.
+        if (
+            energy_in_defaulted_to_ch >= MODE_WARN_MIN_KWH
+            and energy_in_defaulted_to_ch / combined_energy_in > MODE_WARN_FRACTION
+        ):
             _LOGGER.warning(
-                "More than 50%% of power_in readings were defaulted to CH for %s due to invalid mode data. "
-                "Check your mode sensor (%s) - it should report 'CH' or 'DHW', not 'None'.",
+                "%.0f%% of electricity in (%.2f of %.2f kWh) on %s had no valid mode and was "
+                "counted as CH. Check your mode sensor (%s) - it should report 'CH' or 'DHW'.",
+                100.0 * energy_in_defaulted_to_ch / combined_energy_in,
+                energy_in_defaulted_to_ch,
+                combined_energy_in,
                 start.date(),
                 self._mode_entity,
             )
@@ -1327,6 +1355,10 @@ from(bucket: "{self._influxdb_bucket}")
                         csv_text[:1000],
                     )
                     states = []
+
+                    # No points in the range: an empty response, not an error
+                    if not csv_text.strip():
+                        return []
 
                     # Parse the CSV header to find column indices
                     lines = csv_text.strip().split('\n')
