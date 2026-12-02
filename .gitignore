@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.claude/
+.DS_Store
+
+# Local dev notes and one-off scripts (stale, not part of the integration)
+DESIGN.md
+HYBRID_BACKFILL.md
+check_scop.sh
+check_scop_influxdb.py
+check_statistics.py
+img/

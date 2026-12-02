@@ -1,0 +1,17 @@
+{
+  "domain": "heat_pump_monitor",
+  "name": "Heat Pump Monitor",
+  "codeowners": [
+    "@matban666"
+  ],
+  "config_flow": true,
+  "dependencies": [
+    "recorder"
+  ],
+  "documentation": "https://github.com/matban666/heat-pump-monitor",
+  "integration_type": "hub",
+  "iot_class": "calculated",
+  "issue_tracker": "https://github.com/matban666/heat-pump-monitor/issues",
+  "requirements": [],
+  "version": "1.1.0"
+}

@@ -1,0 +1,57 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Configure Heat Pump Monitor",
+        "description": "Set up monitoring for your heat pump with CH/DHW breakdown",
+        "data": {
+          "inside_temp_sensor": "Inside Temperature Sensor",
+          "outside_temp_sensor": "Outside Temperature Sensor",
+          "power_in_sensor": "Power In Sensor (instantaneous kW)",
+          "power_out_sensor": "Power Out Sensor (instantaneous kW)",
+          "mode_sensor": "Mode Sensor (CH/DHW)",
+          "immersion_power_sensor": "Immersion Power Sensor (instantaneous kW, optional)",
+          "design_temperature": "Design Temperature (°C)",
+          "setpoint": "Setpoint Temperature (°C)",
+          "backfill_days": "Backfill Days (0-365)",
+          "force_backfill": "Force Backfill (recalculate existing statistics)",
+          "influxdb_enabled": "Enable InfluxDB Export",
+          "influxdb_host": "InfluxDB Host URL",
+          "influxdb_token": "InfluxDB API Token",
+          "influxdb_org": "InfluxDB Organization",
+          "influxdb_bucket": "InfluxDB Bucket"
+        }
+      }
+    },
+    "error": {
+      "entity_not_found": "Entity not found. Please check the entity ID."
+    },
+    "abort": {
+      "already_configured": "This combination of sensors is already configured."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Update Heat Pump Monitor Configuration",
+        "data": {
+          "inside_temp_sensor": "Inside Temperature Sensor",
+          "outside_temp_sensor": "Outside Temperature Sensor",
+          "power_in_sensor": "Power In Sensor (instantaneous kW)",
+          "power_out_sensor": "Power Out Sensor (instantaneous kW)",
+          "mode_sensor": "Mode Sensor (CH/DHW)",
+          "immersion_power_sensor": "Immersion Power Sensor (instantaneous kW, optional)",
+          "design_temperature": "Design Temperature (°C)",
+          "setpoint": "Setpoint Temperature (°C)",
+          "backfill_days": "Backfill Days (0-365)",
+          "force_backfill": "Force Backfill (recalculate existing statistics)",
+          "influxdb_enabled": "Enable InfluxDB Export",
+          "influxdb_host": "InfluxDB Host URL",
+          "influxdb_token": "InfluxDB API Token",
+          "influxdb_org": "InfluxDB Organization",
+          "influxdb_bucket": "InfluxDB Bucket"
+        }
+      }
+    }
+  }
+}
