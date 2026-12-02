@@ -22,6 +22,7 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.event import async_track_time_change
+from homeassistant.helpers.start import async_at_started
 from homeassistant.util import dt as dt_util
 
 from .const import (
@@ -136,16 +137,36 @@ async def async_setup_entry(
     _LOGGER.info("Adding %d sensor entities", len(sensors))
     async_add_entities(sensors, True)
 
-    # Perform backfill if requested
-    if backfill_days > 0:
+    # Stop the nightly update when the entry is unloaded or reloaded
+    config_entry.async_on_unload(calculator.async_stop)
+
+    if backfill_days <= 0:
+        _LOGGER.info("No backfill requested (backfill_days=0)")
+        return
+
+    async def _run_backfill() -> None:
         _LOGGER.info("Starting backfill process for %d days", backfill_days)
         try:
             await calculator.async_backfill_data()
-            _LOGGER.info("Backfill process completed")
-        except Exception as err:
+        except Exception as err:  # noqa: BLE001 - log and carry on; nightly update still runs
             _LOGGER.error("Backfill process failed: %s", err, exc_info=True)
-    else:
-        _LOGGER.info("No backfill requested (backfill_days=0)")
+            return
+        _LOGGER.info("Backfill process completed")
+        if force_backfill:
+            # One-shot: otherwise every restart recalculates the whole range
+            hass.config_entries.async_update_entry(
+                config_entry, data={**config_entry.data, CONF_FORCE_BACKFILL: False}
+            )
+            _LOGGER.info("Force backfill finished; switched it off in the configuration")
+
+    @callback
+    def _start_backfill(_hass: HomeAssistant) -> None:
+        # Run in the background once HA has started, so a long backfill never holds up startup
+        config_entry.async_create_background_task(
+            hass, _run_backfill(), "heat_pump_monitor_backfill"
+        )
+
+    config_entry.async_on_unload(async_at_started(hass, _start_backfill))
 
 
 class HeatPumpDataCalculator:
@@ -261,6 +282,13 @@ class HeatPumpDataCalculator:
                 unit
             )
             return 1.0
+
+    @callback
+    def async_stop(self) -> None:
+        """Cancel the nightly update."""
+        if self._remove_listener:
+            self._remove_listener()
+            self._remove_listener = None
 
     async def _daily_update_callback(self, now: datetime) -> None:
         """Handle daily update at midnight."""

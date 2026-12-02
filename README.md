@@ -31,9 +31,9 @@ Copy `custom_components/heat_pump_monitor` into your Home Assistant `custom_comp
 | Mode Sensor | Sensor showing whether the unit is in CH or DHW mode (e.g. the 3-way valve state); used to split energy |
 | Immersion Power Sensor | Optional immersion heater power |
 | Design Temperature / Setpoint | Stored with the configuration (the cards take their own values) |
-| Backfill Days | Days of history to calculate on setup (0–365) |
-| Force Backfill | Recalculate days that already have statistics |
-| InfluxDB (optional) | Host, token, organisation and bucket. When enabled, backfill reads raw history from InfluxDB (useful beyond the recorder's retention) and each day's figures are also written to InfluxDB |
+| Backfill Days | At every start, days without statistics in this many past days are calculated (0–365; 0 turns it off) |
+| Force Backfill | Recalculate every day in the range, including ones that already have statistics. Runs once on the next start, then switches itself off |
+| Use InfluxDB (optional) | With URL, token, organisation and bucket: backfill reads raw history from InfluxDB (further back than the recorder keeps), and each day's figures are also written to InfluxDB |
 
 All fields can be changed later under **Configure**.
 
@@ -56,4 +56,4 @@ Each power reading is assigned to CH or DHW by the mode sensor's state at that m
 
 ## Backfill
 
-On setup, the integration calculates the requested number of past days, skipping days that already have statistics unless **Force Backfill** is on. Raw history comes from InfluxDB when enabled, otherwise from the recorder, which only keeps its retention period (10 days by default).
+Once Home Assistant has started, the integration calculates any missing days in the backfill range in the background, so it never delays startup. With **Force Backfill** on it recalculates every day in the range once, then switches the option off. Raw history comes from InfluxDB when enabled, otherwise from the recorder, which only keeps its retention period (10 days by default).

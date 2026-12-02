@@ -7,19 +7,26 @@
         "data": {
           "inside_temp_sensor": "Inside Temperature Sensor",
           "outside_temp_sensor": "Outside Temperature Sensor",
-          "power_in_sensor": "Power In Sensor (instantaneous kW)",
-          "power_out_sensor": "Power Out Sensor (instantaneous kW)",
+          "power_in_sensor": "Power In Sensor (instantaneous, W or kW)",
+          "power_out_sensor": "Power Out Sensor (instantaneous, W or kW)",
           "mode_sensor": "Mode Sensor (CH/DHW)",
-          "immersion_power_sensor": "Immersion Power Sensor (instantaneous kW, optional)",
+          "immersion_power_sensor": "Immersion Power Sensor (instantaneous, W or kW, optional)",
           "design_temperature": "Design Temperature (°C)",
           "setpoint": "Setpoint Temperature (°C)",
           "backfill_days": "Backfill Days (0-365)",
-          "force_backfill": "Force Backfill (recalculate existing statistics)",
-          "influxdb_enabled": "Enable InfluxDB Export",
-          "influxdb_host": "InfluxDB Host URL",
+          "force_backfill": "Force Backfill (recalculate on next start, then switch off)",
+          "influxdb_enabled": "Use InfluxDB",
+          "influxdb_host": "InfluxDB URL",
           "influxdb_token": "InfluxDB API Token",
-          "influxdb_org": "InfluxDB Organization",
+          "influxdb_org": "InfluxDB Organisation",
           "influxdb_bucket": "InfluxDB Bucket"
+        },
+        "data_description": {
+          "backfill_days": "At every start, days without statistics in this many past days are calculated in the background. 0 turns this off; the nightly update still runs.",
+          "force_backfill": "Recalculate every day in the backfill range, even those that already have statistics. Runs once on the next start, then switches itself off.",
+          "influxdb_enabled": "Read raw sensor history from InfluxDB when backfilling (reaches further back than the recorder), and also write each day's figures to InfluxDB.",
+          "design_temperature": "Stored with the configuration; the cards take their own value.",
+          "setpoint": "Stored with the configuration; the cards take their own value."
         }
       }
     },
@@ -37,19 +44,26 @@
         "data": {
           "inside_temp_sensor": "Inside Temperature Sensor",
           "outside_temp_sensor": "Outside Temperature Sensor",
-          "power_in_sensor": "Power In Sensor (instantaneous kW)",
-          "power_out_sensor": "Power Out Sensor (instantaneous kW)",
+          "power_in_sensor": "Power In Sensor (instantaneous, W or kW)",
+          "power_out_sensor": "Power Out Sensor (instantaneous, W or kW)",
           "mode_sensor": "Mode Sensor (CH/DHW)",
-          "immersion_power_sensor": "Immersion Power Sensor (instantaneous kW, optional)",
+          "immersion_power_sensor": "Immersion Power Sensor (instantaneous, W or kW, optional)",
           "design_temperature": "Design Temperature (°C)",
           "setpoint": "Setpoint Temperature (°C)",
           "backfill_days": "Backfill Days (0-365)",
-          "force_backfill": "Force Backfill (recalculate existing statistics)",
-          "influxdb_enabled": "Enable InfluxDB Export",
-          "influxdb_host": "InfluxDB Host URL",
+          "force_backfill": "Force Backfill (recalculate on next start, then switch off)",
+          "influxdb_enabled": "Use InfluxDB",
+          "influxdb_host": "InfluxDB URL",
           "influxdb_token": "InfluxDB API Token",
-          "influxdb_org": "InfluxDB Organization",
+          "influxdb_org": "InfluxDB Organisation",
           "influxdb_bucket": "InfluxDB Bucket"
+        },
+        "data_description": {
+          "backfill_days": "At every start, days without statistics in this many past days are calculated in the background. 0 turns this off; the nightly update still runs.",
+          "force_backfill": "Recalculate every day in the backfill range, even those that already have statistics. Runs once on the next start, then switches itself off.",
+          "influxdb_enabled": "Read raw sensor history from InfluxDB when backfilling (reaches further back than the recorder), and also write each day's figures to InfluxDB.",
+          "design_temperature": "Stored with the configuration; the cards take their own value.",
+          "setpoint": "Stored with the configuration; the cards take their own value."
         }
       }
     }
